@@ -38,25 +38,21 @@ static int __init hello_init(void)
 	struct hello_event *ev;
 	uint i;
 
-	if (count > 10) {
-		pr_err("hello: count=%u is too big (max 10)\n", count);
-		return -EINVAL;
-	}
+	BUG_ON(count > 10);
 
 	if (count == 0 || (count >= 5 && count <= 10))
 		pr_warn("hello: count=%u, continuing anyway\n", count);
 
 	for (i = 0; i < count; i++) {
-		ev = kmalloc(sizeof(*ev), GFP_KERNEL);
-		if (!ev) {
-			hello_free_list();
-			return -ENOMEM;
-		}
-		ev->time = ktime_get();
+		if (i == 4)
+			ev = NULL;	/* імітація: kmalloc() повернув 0 */
+		else
+			ev = kmalloc(sizeof(*ev), GFP_KERNEL);
+
+		ev->time = ktime_get();	/* для i == 4: NULL pointer dereference */
 		list_add_tail(&ev->list, &hello_list);
 		pr_info("Hello, world!\n");
 	}
-
 	return 0;
 }
 

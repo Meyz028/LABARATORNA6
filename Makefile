@@ -1,5 +1,6 @@
 ifneq ($(KERNELRELEASE),)
 obj-m := hello.o
+ccflags-y += -g
 else
 KDIR ?= $(HOME)/repos/linux-stable
 ARCH ?= arm
